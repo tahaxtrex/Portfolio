@@ -1,0 +1,17 @@
+---
+import Page from '../layouts/Page.astro';
+import '../style.css';
+---
+<Page title="Project notes · Between Places">
+  <article class="project-notes">
+    <a href="./#work/studio">Back to Work</a>
+    <h1>The first flight</h1>
+    <p>Astro renders the interface and chapter routes. Three.js draws the perspective geometry for the Rabat street.</p>
+    <p>Both street renderers share the same camera projection. The tile keeps its position when it lifts from the pavement, and its rim continues into the aircraft window.</p>
+    <a href="./#life/morocco">Explore the opening</a>
+  </article>
+</Page>
+<style>
+  .project-notes { width: min(100% - 3rem, 42rem); margin: 4rem auto; }
+  .project-notes a { text-decoration: underline; }
+</style>
