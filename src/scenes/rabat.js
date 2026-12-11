@@ -270,13 +270,16 @@ export const shot = (() => {
     g.fillRect(-panelWidth-3,-panelHeight-4,2*panelWidth+6,2*panelHeight+8);
     wear(g,true);
     g.beginPath();rounded(g,10,panelWidth,panelHeight);g.strokeStyle='#e7c7a682';g.lineWidth=.85;g.stroke();
-    if(cabin>.045){
+    if(t>1.38){
+      g.save();
+      g.globalAlpha=glide(1.38,1.66,t);
       g.beginPath();contour(g,-13);g.strokeStyle='#292f31';g.lineWidth=1.35;g.stroke();
       g.beginPath();contour(g,-14.5);g.strokeStyle='#ddc9aa93';g.lineWidth=.6;g.stroke();
       for(const [x,y] of [[-54,-59],[54,-59],[-53,61],[53,61]]){
         g.fillStyle='#594d41';g.beginPath();g.arc(x,y,1.9,0,Math.PI*2);g.fill();
         line(g,[[x-1,y+.5],[x+1,y-.5]],'#202729',.52);
       }
+      g.restore();
     }
     g.restore();
 
