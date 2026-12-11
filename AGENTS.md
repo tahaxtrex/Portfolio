@@ -1,0 +1,26 @@
+# Between Places: handoff for coding agents
+
+Read [the story, asset workflow and visual references](docs/PORTFOLIO_HANDOFF.md), then [the creative brief](docs/CREATIVE_DIRECTION.md). If an older paragraph suggests a different order or implies the Teide cut is part of the opening sprint, follow this file. Keep the existing prototype as the visual baseline. Inspect the active branch and working tree before changing it; never replace unfinished local work with the public docs-only branch.
+
+## Owner decisions
+- **Journey order: Rabat → New York → Bremen → Teide.** The opening first lands in illustrated New York. Bring in New Haven/MUN as part of that chapter only after the actual story, role and any artifacts are verified. Preserve the order without inventing precise dates or implying every scene is a literal reconstruction.
+- **Surreal and experimental, shot like a film.** In Rabat, start at human height in an Agdal-inspired street. The camera rises, Mohammed VI Tower appears across the Bouregreg, the tile lifts, and its rounded opening becomes an aircraft window. Keep the rim's shape, screen position and motion through the cut so the Atlantic is a physical reveal. Then land in New York. The first shot does not depend on any private footage.
+- **An atlas that changes material.** The object the visitor touches carries them into the next place. Build a small number of tactile handoffs, not a generic portal between every stop. In Bremen, make a single engineering decision interactive (e.g. comparing two mismatched reporting windows with synthetic data). For Teide, design the ridge to fit a cleared real shot, not the other way around. No suitable footage? Use an honest illustrated landing.
+- **Work is one click away throughout.** Use a real link visible during the first flight as well as before and after it. Reach selected work without operating the cinematic scene. Preserve back, skip, replay, keyboard and reduced-motion behavior.
+
+## Build and review one sequence
+1. Keep the playable Rabat HTML/capture as a comparison baseline. Use one explicit timeline for camera, rim and background, with frame captures just before and after the reveal. Reject a generic push-in or opacity fade even if it hides the cut. Review with sound off, then with optional sound.
+2. If the framework migration already runs on Vite + TypeScript, preserve it; separate the scene renderer, timeline, route/content data and accessible UI. If still starting from one HTML file, use **Astro static pages with a lazy Three.js + TypeScript scene**. Build a semantic Work page that loads with no WebGL. Use GSAP only if its labelled, seekable timeline simplifies the same shot. No framework change on its own counts as improving the scene.
+3. On GitHub Pages, confirm project-base paths (typically `/Portfolio/`), direct /work/ reload, and assets deployed by the build. Test at a portrait phone width and on desktop, with keyboard, reduced motion and a slow or unavailable media decode. Preserve poster/text fallbacks; prefetch only the next relevant asset. Do not start video playback until a usable frame is ready. Test replay and confirm the transition never blocks Work.
+4. Save the verified commit, playable preview, short phone-width capture, and before/after frames for review. A local recording is evidence of a prototype, not proof of a GitHub push or deployed site. No more chapters or site-wide redesign until this slice feels right.
+
+## References and what to borrow
+- [Because Recollection](https://www.84paris.com/en/work/because-recollection): build each story around its own interaction rather than reskinning one interface.
+- [Bruno Simon](https://bruno-simon.com/): make discovery spatial, but keep the work available without learning to drive.
+- [The Boat](https://distil.im/projects/the-boat): coordinate illustration, motion and sound instead of treating them as layers added after the edit.
+- [The Wilderness Downtown](https://experiments.withgoogle.com/the-wilderness-downtown): recognizable local details make a world personal. Invent no addresses or childhood scenes.
+- [Nikolai Savic](https://nikolaisavic.com/transition-masterclass/): the edit should feel continuous across the change. Use original assets and shots.
+- [Astro islands](https://docs.astro.build/en/concepts/islands/) · [Astro Pages setup](https://docs.astro.build/en/guides/deploy/github/) · [Vite static deployment](https://vite.dev/guide/static-deploy/) · [GSAP timelines](https://gsap.com/docs/v3/GSAP/Timeline/)
+
+## Sourcing and publication
+This repository is public, including this file and Git history. Private inputs belong in the owner-shared working context: the **Drone** folder in Drive, the selected excerpts from the travel notes, and the CV. Request the private chapter/asset handoff from the owner if missing. A coding agent should ask for the relevant excerpt or local clip, not access to unrelated records. A file being readable is not permission to publish it. Do not commit raw footage, private URLs/IDs, CV copies, certificates, personal contact data, internal employer artifacts, or embedded base64 versions. Keep only fact-checked, owner-cleared copy and deliberate public exports in the site. Strip private metadata from approved exports. For exact personal events or captions without a source, mark them to verify instead of guessing.

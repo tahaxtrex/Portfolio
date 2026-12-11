@@ -1,0 +1,32 @@
+---
+import Page from '../../layouts/Page.astro';
+import '../../style.css';
+---
+<Page title="Work · Between Places">
+  <header class="work-header">
+    <a class="brand" href="../"><span class="star" aria-hidden="true"></span>Between Places</a>
+    <a href="../">Journey</a>
+  </header>
+  <main class="work-page">
+    <p class="work-section">Work</p>
+    <h1>Between Places</h1>
+    <p class="work-lead">An interactive portfolio where a street tile becomes an aircraft window.</p>
+    <section aria-labelledby="first-flight">
+      <h2 id="first-flight">Building the first flight</h2>
+      <p>The Rabat sequence pairs a Three.js street with illustrated sky, water and skyline plates. The 3D street and its Canvas fallback share the camera projection.</p>
+      <p>One contour and a small cobalt mark carry the edit. The Atlantic is drawn inside that contour while the tile continues through the frame.</p>
+      <a class="secondary" href="../#life/morocco">Try the opening</a>
+    </section>
+  </main>
+</Page>
+<style>
+  .work-header { justify-content: space-between; }
+  .work-page { flex: 1; background: #171d21; padding: 4.5rem var(--pad) 5rem; }
+  .work-section { margin: 0; color: #b7c8e8; font: 600 .8rem/1.5 var(--mono); text-transform: uppercase; letter-spacing: .16em; }
+  h1 { font-size: clamp(3rem, 11vw, 8rem); margin: .1em 0; line-height: .96; letter-spacing: -.08em; }
+  .work-lead { color: #dad3c6; font-size: clamp(1.05rem,3vw,1.35rem); }
+  section { width: min(41rem, 100%); margin-top: 3rem; padding-top: 1.15rem; border-top: 1px solid #eee3ce55; }
+  h2 { font-size: clamp(1.4rem,4vw,2.1rem); line-height: 1.15; font-weight: 500; }
+  section p { color: #c9c7bc; line-height: 1.62; }
+  .secondary { display: inline-block; margin-top: .75rem; }
+</style>

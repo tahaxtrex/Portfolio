@@ -58,6 +58,12 @@ import { shot } from './scenes/rabat.js';
   }
   $('takeFlight').onclick=firstFlight;
   $('skipOpening').onclick=landOpening;
+  $('replayFlight').onclick=()=>{
+    stopOpening();
+    location.hash='#life/morocco';
+    syncChapter('life','morocco');
+    firstFlight();
+  };
   for (const link of [$('lifeNav'), document.querySelector('header .brand')]) {
     link.addEventListener('click',()=>{if(openingStart!==null)stopOpening();});
   }
@@ -90,6 +96,7 @@ import { shot } from './scenes/rabat.js';
     $('subtitle').textContent=ch.subtitle; $('lead').textContent=ch.lead; $('area').textContent=ch.area+'  /  '+ch.tag;
     for(const [nav,active] of [[$('lifeNav'),route==='life'],[$('workNav'),route==='work']]) {if(active)nav.setAttribute('aria-current','page');else nav.removeAttribute('aria-current');}
     $('railTitle').textContent=(route==='work'?'Work':'Personal')+' itinerary';
+    $('replayFlight').hidden=!(key==='nyc'&&harborArrival);
     $('cvLink').hidden=route!=='work'; $('railStatus').textContent=stops.length+' chapters'; $('notes').textContent=route==='work'?'Open work notes':'Field notes';
     const dest = stops[n+1];
     $('next').querySelector('span').textContent = dest ? (route === 'work' ? 'Next: ' : 'To ') + nameOf(dest) : (route==='work'?'Project notes':'Explore work');
@@ -131,7 +138,7 @@ import { shot } from './scenes/rabat.js';
   function next() {
     if(mode==='life'&&id==='morocco'){firstFlight();return;}
     const stops=routes[mode], key=stops[stops.indexOf(id)+1];if(key)goto(mode,key);
-    else if(mode==='life')goto('work','studio');else location.href='project.html';
+    else location.href='./work/';
   }
   function rotate(amount){targetYaw+=amount;dirty=true;}
   $('rotateL').onclick=()=>rotate(-.36);$('rotateR').onclick=()=>rotate(.36);
@@ -141,7 +148,7 @@ import { shot } from './scenes/rabat.js';
   $('land').onclick=finishTransit;$('next').onclick=next;
   function showDrawer() {if(!$('drawer').open)$('drawer').showModal();$('drawer').scrollTop=0;}
   function link(text,url) {const a=label('a',text,'detail-link');a.href=url;if(url.startsWith('https:')){a.target='_blank';a.rel='noopener noreferrer';}return a;}
-  function workLinks(holder){holder.append(link('Read project notes','project.html'));}
+  function workLinks(holder){holder.append(link('Read project notes','./work/'));}
   function openNotes() {
     const c=chapters[id],body=$('drawerBody');body.replaceChildren(label('div',c.area+' / '+c.artifact,'detail-kicker'),label('h2',c.title,'detail-title'),label('p',c.body,'detail-text'));
     if(id==='teide'){

@@ -1,7 +1,8 @@
 /* The opening shot. Geometry, aperture and plates share one clock in seconds. */
 export const shot = (() => {
   'use strict';
-  const END = 3.65, CUT = 1.24, ARRIVE = 2.92;
+  const END = 4.65, CUT = 1.88, ARRIVE = 3.92;
+  const CLOUD_IN = 3.40, CLOUD_OUT = 4.40;
   const clamp = n => Math.max(0, Math.min(1, n));
   const mix = (a,b,t) => a+(b-a)*t;
   function glide(a,b,t){const x=clamp((t-a)/(b-a));return x*x*(3-2*x);}
@@ -56,7 +57,7 @@ export const shot = (() => {
       g.fillRect(x,y-hh,ww,hh);
       if(i%4===2){g.fillStyle='#ffcb8f88';g.fillRect(x+ww*.22,y-hh*.65,Math.max(.7,ww*.1),1.2);}
     }
-    const tx=w*.602, base=y+5, tall=h*.182, tw=Math.max(12,w*.021), top=base-tall;
+    const tx=w*.641, base=y+5, tall=h*.198, tw=Math.max(11,w*.017), top=base-tall;
     polygon(g,[[tx-tw*.6,base],[tx-tw*.32,top+8],[tx-tw*.11,top+2],[tx+tw*.13,top],[tx+tw*.42,top+5],[tx+tw*.51,base]],'#403d46');
     polygon(g,[[tx-tw*.43,base],[tx-tw*.21,top+5],[tx+tw*.13,top],[tx+tw*.24,base]],'#94858a');
     polygon(g,[[tx+.4,base],[tx+tw*.08,top+1],[tx+tw*.13,top],[tx+tw*.34,base]],'#b99686');
@@ -89,10 +90,10 @@ export const shot = (() => {
   function depthReady() { return Boolean(depthStreet?.available()); }
 
   function street(g,w,h,t,useDepth) {
-    const rise=glide(.065,.80,t), f=Math.max(w*.64,h*.82);
-    const cameraY=mix(1.53,10.65,rise), cameraZ=mix(-2.2,3.1,rise);
-    const horizon=h*mix(.408,.30,rise), pitch=mix(.11,.29,rise);
-    const focusX=w*(w/h>1.3?.60:.50);
+    const rise=glide(.23,1.22,t), f=Math.max(w*.63,h*.81);
+    const cameraY=mix(.62,10.65,rise), cameraZ=mix(.11,2.85,rise);
+    const horizon=h*mix(.42,.32,rise), pitch=mix(.18,.29,rise);
+    const focusX=w*mix(w/h>1.3?.59:.51,w/h>1.3?.57:.47,rise);
     sky(g,w,h,horizon,'rabat');
     const bankY=horizon + h*mix(.11,-.086,rise);
     water(g,w,h,bankY+6,rise,'rabat');farBank(g,w,h,bankY);
@@ -104,7 +105,7 @@ export const shot = (() => {
     if (useDepth && depthReady()) {
       try {
         depthStreet.draw(g,w,h,{ cameraY, cameraZ, pitch, horizon, focusX, f },rise);
-        return project([0,.019,2.52]);
+        return project([.105,.019,1.14]);
       } catch {
         depthStreet = null;
       }
@@ -114,9 +115,9 @@ export const shot = (() => {
     const rule=(coords,ink,width)=>line(g,coords.map(project),ink,width);
     const start=cameraZ+.27;
     const surface=(a,b,y,z0,z1,color)=>face([[a,y,z0],[b,y,z0],[b,y,z1],[a,y,z1]],color);
-    surface(-60,60,-.12,start,34,'#483941');
-    surface(-2.4,2.4,0,start,34,'#62514d');
-    surface(-4.4,-2.36,.075,start,34,'#9b7e6b');surface(2.36,4.7,.075,start,34,'#c0997c');
+    surface(-60,60,-.12,start,34,'#5d554b');
+    surface(-2.4,2.4,0,start,34,'#71685c');
+    surface(-4.4,-2.36,.075,start,34,'#a18b72');surface(2.36,4.7,.075,start,34,'#bc9c7f');
     for(let z=32;z>start+.6;z-=.88){
       for(const [a,b,y] of [[-4.4,-2.36,.074],[-2.35,2.35,.001],[2.36,4.7,.074]]){
         const c=z%2<1?'#e4b29255':'#362e3e52';
@@ -130,6 +131,18 @@ export const shot = (() => {
     }
     for(const x of [-4.3,-3.72,-3.03,-2.4,-1.62,-.80,0,.8,1.62,2.4,3.03,3.72,4.4]){
       rule([[x,Math.abs(x)>2.35?.079:.003,34],[x,Math.abs(x)>2.35?.079:.003,start]],'#292f385c',1);
+    }
+    for(const [side,d,z,len,ht] of buildings){
+      if(side>0||z+len<start)continue;
+      const a=Math.max(start,z), b=z+len, x=-d;
+      face([[x,.013,a],[x,.013,b],[x+ht*.95,.013,b-1.6],[x+ht*.95,.013,Math.max(start,a-1.6)]],'#342d3066');
+    }
+    const gravel=random(95);
+    for(let i=0;i<165;i++){
+      const z=5+gravel()**2*16,x=(gravel()-.5)*8.8;
+      if(z<=start)continue;
+      const y=Math.abs(x)>2.38?.085:.018, span=.025+gravel()*.17;
+      face([[x,y,z],[x+span,y,z+.03],[x+span*.84,y,z+.09],[x-.03,y,z+.07]],i%2?'#39373535':'#c3b29434');
     }
     for(const side of [-1,1]){
       const x=side*2.39;
@@ -191,7 +204,7 @@ export const shot = (() => {
       }]);
     }
     fns.sort((a,b)=>b[0]-a[0]).forEach(([,draw])=>draw());
-    return project([0,.019,2.52]);
+    return project([.105,.019,1.14]);
   }
 
   function rounded(g,r,hw,hh) {
@@ -203,60 +216,102 @@ export const shot = (() => {
     g.bezierCurveTo(-hw,-hh+r-k,-hw+r-k,-hh,-hw+r,-hh);g.closePath();
   }
   function contour(g,inset=0) {rounded(g,31-inset*.70,49-inset,65-inset);}
+  // The ceramic rim and the window share one coordinate system. Only the
+  // surface behind the aperture changes at CUT. The paint chip rides the rim.
+  function framePose(w,h,t,start) {
+    const turn=glide(.27,1.52,t), lift=glide(.06,1.37,t);
+    const travel=clamp((t-.72)/2.30);
+    const unit=Math.min(w,h);
+    const dolly=unit*(.0095*travel**1.8 + .030*Math.max(0,travel-.55)**1.5);
+    return {
+      x:mix(start[0],w*.537,lift) + Math.sin(t*1.52)*lift*w*.018,
+      y:mix(Math.min(start[1],h*.79),h*.488,lift) - glide(1.5,2.95,t)*h*.037,
+      scale:unit*.00148+dolly,
+      vertical:mix(.43,1,turn),
+      shear:mix(-.42,-.01,turn),
+      roll:mix(-.12,.065,turn)-.035*glide(1.7,3,t)
+    };
+  }
+  function windowSpace(g,pose) {
+    const {x,y,scale,vertical,shear,roll}=pose;
+    g.translate(x,y);
+    g.rotate(roll);
+    g.transform(scale,0,shear*scale,scale*vertical,0,0);
+  }
+  function mark(g) {
+    // A small chipped cobalt stroke on the upper-right shoulder of the rim.
+    polygon(g,[[37,-58],[41,-59.2],[48,-51],[46.9,-46.8],[43.9,-47.7],[38.8,-53.6]],'#1b48a2');
+    line(g,[[37.7,-57.7],[41,-58.1],[47.6,-51.1]],'#7ba9fa',.65);
+    polygon(g,[[43.4,-51.2],[45.5,-50.7],[46.5,-48.7],[44.9,-49]],'#a98464');
+  }
+  function wear(g,metal) {
+    const rng=random(8901);
+    for(let i=0;i<1350;i++){
+      const x=rng()*500-250,y=rng()*500-250,u=rng();
+      g.fillStyle=u<.3?'#1f22252b':u<.79?'#fcddad28':'#a4784b34';
+      const n=metal?2.2+rng()*30:.18+rng()*1.7;
+      g.fillRect(x,y,n,metal?.17:.15+rng()*.50);
+    }
+  }
   function tile(g,w,h,t,start) {
-    const lift=glide(.16,.88,t), turn=glide(.24,.89,t);
-    const fly=clamp((t-.36)/1.82);
-    const zoom=Math.min(w,h)*(.0165*fly**1.62 + .034*Math.max(0,fly-.52)**1.53);
-    const base=Math.min(w,h)*.00075;
-    const s=base+zoom+lift*.19;
-    const x=mix(start[0],w*.52,lift), y=mix(start[1],h*.45,lift);
-    const squash=mix(.32,1,turn), skew=mix(-.29,.008,turn);
-    const switched=t>=CUT;
-    const outer=gradient(g,-130,260,[[0,'#2d4b52'],[.34,'#486867'],[.55,'#304b54'],[1,'#0e2432']]);
+    const pose=framePose(w,h,t,start), opened=t>=CUT;
     g.save();
-    g.translate(x,y);g.rotate(mix(-.06,.025,turn));g.transform(s,0,skew*s,s*squash,0,0);
-    if(switched){
-      // Opaque foreground: the lens sees the destination only inside this aperture.
-      g.save();g.beginPath();g.rect(-4096,-4096,8192,8192);contour(g);g.clip('evenodd');
-      g.fillStyle=outer;
-      g.fillRect(-4096,-4096,8192,8192);
-      g.restore();
-    } else {
-      const surround=1+glide(.78,CUT,t)*6.8;
-      g.save();g.scale(surround,surround);
-      g.beginPath();rounded(g,4,68,85);g.fillStyle='#182a30';g.fill();
-      g.translate(0,-5);
-      g.beginPath();rounded(g,5,68,83);g.fillStyle=outer;g.fill();g.strokeStyle='#c19b70';g.lineWidth=2;g.stroke();
-      for(const dx of [-1,1]) for(const dy of [-1,1]){
-        for(let i=0;i<4;i++){
-          const a=53+i*3,b=65+i*3;
-          line(g,[[a*dx,dy*45],[a*dx,b*dy],[dx*35,b*dy]],i%2?'#82a48f':'#bd9b73',.85);
-        }
-      }
-      g.restore();
-      g.beginPath();contour(g);g.fillStyle=gradient(g,-65,130,[[0,'#97ab94'],[.31,'#587a73'],[1,'#163740']]);g.fill();
-      const relief=1-glide(.56,1.16,t);
-      for(let i=0;i<8;i++){
-        const a=i*Math.PI/4,b=a+Math.PI/8,sp=30*relief;
-        if(sp<1)break;
-        polygon(g,[[Math.cos(a)*sp,Math.sin(a)*sp],[Math.cos(b)*sp*.49,Math.sin(b)*sp*.49],[0,0]],i%2?'#d9bd87':'#abc0a3');
+    windowSpace(g,pose);
+    const cabin=glide(1.77,2.67,t);
+    const panelWidth=mix(61,w/pose.scale+110,cabin);
+    const panelHeight=mix(79,h/pose.scale+110,cabin);
+    const edge=gradient(g,-100,200,[[0,'#a89277'],[.35,'#766453'],[.56,'#424647'],[.76,'#3c4445'],[1,'#686459']]);
+    // The panel grows along its own silhouette while both worlds remain visible.
+    g.save();
+    g.beginPath();rounded(g,9,panelWidth+2,panelHeight+3);
+    if(opened)contour(g);
+    g.clip(opened?'evenodd':'nonzero');
+    g.fillStyle=edge;
+    g.fillRect(-panelWidth-3,-panelHeight-4,2*panelWidth+6,2*panelHeight+8);
+    wear(g,true);
+    g.beginPath();rounded(g,10,panelWidth,panelHeight);g.strokeStyle='#e7c7a682';g.lineWidth=.85;g.stroke();
+    if(cabin>.045){
+      g.beginPath();contour(g,-13);g.strokeStyle='#292f31';g.lineWidth=1.35;g.stroke();
+      g.beginPath();contour(g,-14.5);g.strokeStyle='#ddc9aa93';g.lineWidth=.6;g.stroke();
+      for(const [x,y] of [[-54,-59],[54,-59],[-53,61],[53,61]]){
+        g.fillStyle='#594d41';g.beginPath();g.arc(x,y,1.9,0,Math.PI*2);g.fill();
+        line(g,[[x-1,y+.5],[x+1,y-.5]],'#202729',.52);
       }
     }
-    if(t>.83) {
-      // The grooves travel in from the tile edge and continue into the cabin panel.
-      const fit=1-glide(.83,1.15,t);
-      for(let z=0;z<5;z++){
-        const gap=z*4.5+fit*(24+z*13);
-        g.beginPath();rounded(g,38+gap*.58,61+gap,78+gap);
-        g.strokeStyle=['#7b8985','#53666c','#29434a','#657976','#32494f'][z];
-        g.lineWidth=1.65;g.stroke();
-      }
+    g.restore();
+
+    if(opened){
+      // Render the new plate through the exact rounded aperture in screen space.
+      g.save();g.beginPath();contour(g);g.clip();
+      const p=pose;
+      g.transform(1/p.scale,0,-p.shear/(p.scale*p.vertical),1/(p.scale*p.vertical),0,0);
+      g.rotate(-p.roll);
+      g.translate(-p.x,-p.y);
+      atlantic(g,w,h,t);
+      g.restore();
+    }else{
+      g.save();
+      g.beginPath();contour(g);g.clip();
+      g.fillStyle=gradient(g,-70,140,[[0,'#a8b2a3'],[.31,'#808b7a'],[.75,'#5b635b'],[1,'#384647']]);
+      g.fillRect(-50,-66,100,132);wear(g,false);
+      // A streak of reflected sky brings out the uneven glaze at grazing angles.
+      g.rotate(-.53);
+      const glint=gradient(g,-8,45,[[0,'#ffffd800'],[.28,'#fff3d476'],[.37,'#fffae7ad'],[.49,'#ecd9b325'],[1,'#dcd7ad00']]);
+      g.fillStyle=glint;g.fillRect(-100,-8,200,45);
+      g.restore();
     }
-    // This contour, tangent and scale are identical on both sides of CUT.
-    const bevel=gradient(g,-70,142,[[0,'#f9dfae'],[.31,'#c0aa8d'],[.59,'#5b635e'],[.83,'#a79176'],[1,'#e7c7a2']]);
+    const bevel=gradient(g,-69,140,[[0,'#e7d4b8'],[.18,'#c7af91'],[.44,'#e0c49f'],[.48,'#98816c'],[.79,'#857567'],[.93,'#c1a78a'],[1,'#8e7c6d']]);
     g.beginPath();contour(g,-8);contour(g);g.fillStyle=bevel;g.fill('evenodd');
-    g.beginPath();contour(g,-8);g.strokeStyle='#263a3f';g.lineWidth=1.5;g.stroke();
-    g.beginPath();contour(g);g.strokeStyle='#f7d8ac';g.lineWidth=1.05;g.stroke();
+    g.save();g.beginPath();contour(g,-8);contour(g);g.clip('evenodd');
+    wear(g,false);
+    line(g,[[-47,41],[-38,53],[-29,58]],'#f6e5c7bd',.72);
+    line(g,[[47,-44],[50,-36],[50,-20]],'#e9d8bd9e',.70);
+    mark(g);
+    g.restore();
+
+    g.beginPath();contour(g,-8);g.strokeStyle='#292a27';g.lineWidth=1.06;g.stroke();
+    g.beginPath();contour(g);g.strokeStyle='#faf0d093';g.lineWidth=.75;g.stroke();
+    g.beginPath();contour(g,2.1);g.strokeStyle='#20272a9e';g.lineWidth=2;g.stroke();
     g.restore();
   }
 
@@ -264,15 +319,22 @@ export const shot = (() => {
     const drift=clamp((t-CUT)/1.74), horizon=h*(.39-.12*drift);
     sky(g,w,h,horizon,'atlantic');water(g,w,h,horizon,drift*2,'atlantic');
     const rng=random(18);
-    for(let i=0;i<22;i++){
+    for(let i=0;i<34;i++){
       const d=rng(), x=(rng()*1.4-.2)*w-drift*d*w*.21, y=horizon+(d*d)*h*.47;
-      const width=(.02+d*.14)*w;
-      polygon(g,[[x-width,y+4],[x-width*.62,y],[x-width*.40,y-3-d*6],[x-width*.2,y-2-d*7],[x+width*.11,y-4-d*4],[x+width*.5,y],[x+width,y+5]],'#d2d3d5ad');
+      const span=(.02+d*.14)*w, height=2.3+d*4.9;
+      const light=g.createRadialGradient(x-span*.08,y-height*.14,0,x,y,span);
+      light.addColorStop(0,'#e1d8cca9');light.addColorStop(.58,'#b8c5c41f');light.addColorStop(1,'#ced4d800');
+      g.fillStyle=light;g.beginPath();g.ellipse(x,y,span,height,-.026,0,Math.PI*2);g.fill();
     }
-    const wingX=w*(.82+.24*drift);
-    polygon(g,[[w+15,h*.79],[wingX-w*.48,h*.4895],[wingX-w*.45,h*.489],[wingX-w*.36,h*.525],[w+15,h*.68]],'#a9b5c3');
-    polygon(g,[[w+15,h*.79],[wingX-w*.48,h*.4895],[wingX-w*.42,h*.555],[w+15,h*.83]],'#4b637d');
-    line(g,[[wingX-w*.48,h*.4895],[wingX-w*.49,h*.46],[wingX-w*.46,h*.485],[wingX-w*.45,h*.489]],'#e9d0b6',2);
+    const tx=w*(.34+.24*drift), ty=h*.4895;
+    const steel=gradient(g,ty,h*.3,[[0,'#c0c5c3'],[.11,'#89969f'],[.35,'#b0b8b8'],[.59,'#777f88'],[1,'#3f505e']]);
+    polygon(g,[[w+15,h*.79],[tx,ty],[tx+w*.026,ty-h*.002],[tx+w*.121,h*.525],[w+15,h*.68]],steel);
+    polygon(g,[[w+15,h*.79],[tx,ty],[tx+w*.061,h*.548],[w+15,h*.83]],'#44586c');
+    line(g,[[tx,ty],[tx+w*.12,h*.526],[w+12,h*.686]],'#e4cfc198',1);
+    line(g,[[tx+w*.11,h*.526],[tx+w*.12,h*.55],[w+15,h*.78]],'#4d637b6b',.8);
+    line(g,[[tx+w*.22,h*.555],[tx+w*.231,h*.589]],'#5a6773',.9);
+    polygon(g,[[tx,ty],[tx-w*.014,h*.454],[tx+w*.017,h*.477],[tx+w*.027,ty-h*.002]],'#a8b2b5');
+    line(g,[[tx,ty],[tx-w*.014,h*.454]],'#f7dfb3',1.2);
   }
   function harbor(g,w,h,t) {
     const a=glide(ARRIVE,END,t), y=h*mix(.65,.62,a);
@@ -294,8 +356,8 @@ export const shot = (() => {
     line(g,[[0,y+22],[w*.2,y+20],[w*.56,y+22],[w,y+21]],'#b3a493',1.1);
   }
   function cloudPass(g,w,h,t) {
-    const p=clamp((t-2.42)/.92);
-    const edge=w*mix(1.12,-2.36,p), width=w*1.72;
+    const p=clamp((t-CLOUD_IN)/(CLOUD_OUT-CLOUD_IN));
+    const edge=w*mix(1.12,-2.36,p), width=w*1.94;
     const wave=n=>w*(.075*Math.sin(n*.27)+.032*Math.sin(n*.75));
     const steps=48;
     g.beginPath();
@@ -327,14 +389,14 @@ export const shot = (() => {
   }
   function draw(g,w,h,t=0,idle=0,useDepth=false) {
     g.save();
-    if(t<CUT){
-      const start=street(g,w,h,t,useDepth);
+    if(t<3.12){
+      const start=t<2.66 ? street(g,w,h,Math.min(t,1.64),useDepth) : [w*.537,h*.488];
+      if(t>=2.66)atlantic(g,w,h,t);
       tile(g,w,h,t,start);
-      if(t<.14){const v=.5+.4*Math.sin(idle*2.7);line(g,[[start[0]-9,start[1]-7],[start[0]+9,start[1]-8]],'rgba(255,222,167,'+v+')',1);}
-    } else if(t<ARRIVE){
-      atlantic(g,w,h,t);tile(g,w,h,t,[w*.52,h*.45]);
-    } else harbor(g,w,h,t);
-    if(t>2.42&&t<3.34)cloudPass(g,w,h,t);
+    }else if(t<ARRIVE){
+      atlantic(g,w,h,t);
+    }else harbor(g,w,h,t);
+    if(t>CLOUD_IN&&t<CLOUD_OUT)cloudPass(g,w,h,t);
     grain(g,w,h);
     g.restore();
   }

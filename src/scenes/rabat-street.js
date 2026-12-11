@@ -4,7 +4,8 @@ import {
   DirectionalLight,
   HemisphereLight,
   InstancedMesh,
-  MeshLambertMaterial,
+  MeshStandardMaterial,
+  PCFShadowMap,
   Object3D,
   PerspectiveCamera,
   Scene,
@@ -24,24 +25,35 @@ export function createStreet(buildings) {
   const renderer = new WebGLRenderer({ canvas, context });
   renderer.setClearColor(0, 0);
   renderer.setPixelRatio(1);
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = PCFShadowMap;
+  renderer.shadowMap.autoUpdate = false;
+  renderer.shadowMap.needsUpdate = true;
   const scene = new Scene();
   const camera = new PerspectiveCamera(55, 1, 0.1, 100);
-  const sunlight = new DirectionalLight('#ffe1ba', 1.65);
-  sunlight.position.set(-5, 6, 8);
-  scene.add(sunlight, new HemisphereLight('#c3d6e5', '#574252', 1.45));
+  const sunlight = new DirectionalLight('#ffdfb2', 2.45);
+  sunlight.position.set(-19, 14, 14);
+  sunlight.target.position.set(1, 0, 15);
+  sunlight.castShadow = true;
+  sunlight.shadow.mapSize.set(1024, 1024);
+  Object.assign(sunlight.shadow.camera, { left: -19, right: 19, top: 20, bottom: -19, far: 55 });
+  sunlight.shadow.normalBias = 0.035;
+  sunlight.shadow.bias = -0.00015;
+  sunlight.shadow.radius = 3;
+  scene.add(sunlight, sunlight.target, new HemisphereLight('#bccddb', '#796656', 1.0));
 
   const boxes = [];
-  function box(x, y, z, width, height, depth, color, angle = 0) {
-    boxes.push({ x, y, z, width, height, depth, color, angle });
+  function box(x, y, z, width, height, depth, color, angle = 0, ground = false) {
+    boxes.push({ x, y, z, width, height, depth, color, angle, ground });
   }
   function slab(x, z, width, depth, surface, color) {
-    box(x, surface - 0.075, z, width, 0.15, depth, color);
+    box(x, surface - 0.075, z, width, 0.15, depth, color, 0, true);
   }
 
-  slab(0, 14, 79, 40, -0.12, '#5e4d54');
-  slab(0, 14, 4.8, 40, 0, '#76615b');
+  slab(0, 14, 79, 40, -0.12, '#766957');
+  slab(0, 14, 4.8, 40, 0, '#887968');
   for (const side of [-1, 1]) {
-    slab(side * 3.55, 14, 2.26, 40, 0.075, side === 1 ? '#bb9477' : '#9b7e6b');
+    slab(side * 3.55, 14, 2.26, 40, 0.075, side === 1 ? '#b59d82' : '#aa947c');
     box(side * 2.43, 0.032, 14, 0.075, 0.086, 40, '#cba886');
     for (let z = 9; z < 33; z += 7) {
       const x = side * 2.39;
@@ -99,23 +111,66 @@ export function createStreet(buildings) {
     }
   }
 
-  const facades = new InstancedMesh(
-    new BoxGeometry(),
-    new MeshLambertMaterial(),
-    boxes.length
-  );
-  const transform = new Object3D();
-  const tint = new Color();
-  for (const [i, block] of boxes.entries()) {
-    // The camera looks along +Z, so negate X to keep the canvas shot's handedness.
-    transform.position.set(-block.x, block.y, block.z);
-    transform.scale.set(block.width, block.height, block.depth);
-    transform.rotation.z = block.angle;
-    transform.updateMatrix();
-    facades.setMatrixAt(i, transform.matrix);
-    facades.setColorAt(i, tint.set(block.color));
+  // Layer metre-scale clouds of dust over fine, low-contrast surface grain.
+  // Position is evaluated after instancing so the weathering never swims with the camera.
+  const stone = new MeshStandardMaterial({ roughness: 0.88, metalness: 0.02 });
+  stone.onBeforeCompile = shader => {
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', '#include <common>\nvarying vec3 vSurfacePosition;')
+      .replace('#include <begin_vertex>', `
+        #include <begin_vertex>
+        vSurfacePosition = (modelMatrix * instanceMatrix * vec4(position, 1.0)).xyz;
+      `);
+    shader.fragmentShader = shader.fragmentShader
+      .replace('#include <common>', `
+        #include <common>
+        varying vec3 vSurfacePosition;
+        float dustHash(vec3 v) {
+          v = fract(v * 0.1031);
+          v += dot(v, v.yxz + 31.32);
+          return fract((v.x + v.y) * v.z);
+        }
+        float dustNoise(vec3 v) {
+          vec3 i = floor(v), a = fract(v);
+          a = a * a * (3.0 - 2.0 * a);
+          float xy0 = mix(mix(dustHash(i), dustHash(i + vec3(1.,0.,0.)), a.x),
+                          mix(dustHash(i + vec3(0.,1.,0.)), dustHash(i + vec3(1.,1.,0.)), a.x), a.y);
+          float xy1 = mix(mix(dustHash(i + vec3(0.,0.,1.)), dustHash(i + vec3(1.,0.,1.)), a.x),
+                          mix(dustHash(i + vec3(0.,1.,1.)), dustHash(i + vec3(1.,1.,1.)), a.x), a.y);
+          return mix(xy0, xy1, a.z);
+        }
+      `)
+      .replace('#include <color_fragment>', `
+        #include <color_fragment>
+        float dust = 0.55 * dustNoise(vSurfacePosition * 3.8) +
+                     0.31 * dustNoise(vSurfacePosition * 28.0) +
+                     0.14 * dustNoise(vSurfacePosition * 116.0);
+        float flecks = max(0.0, dustNoise(vSurfacePosition * 90.0) - 0.66);
+        diffuseColor.rgb *= 0.70 + dust * 0.48 - flecks * 0.35;
+      `);
+  };
+
+  function batch(blocks, shadows) {
+    const mesh = new InstancedMesh(
+      new BoxGeometry(), stone, blocks.length
+    );
+    const transform = new Object3D();
+    const tint = new Color();
+    for (const [i, block] of blocks.entries()) {
+      // The camera looks along +Z, so negate X to keep the canvas shot's handedness.
+      transform.position.set(-block.x, block.y, block.z);
+      transform.scale.set(block.width, block.height, block.depth);
+      transform.rotation.z = block.angle;
+      transform.updateMatrix();
+      mesh.setMatrixAt(i, transform.matrix);
+      mesh.setColorAt(i, tint.set(block.color));
+    }
+    mesh.castShadow = shadows;
+    mesh.receiveShadow = true;
+    scene.add(mesh);
   }
-  scene.add(facades);
+  batch(boxes.filter(block => block.ground), false);
+  batch(boxes.filter(block => !block.ground), true);
 
   let width = 0;
   let height = 0;

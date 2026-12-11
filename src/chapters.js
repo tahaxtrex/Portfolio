@@ -12,6 +12,12 @@ export const chapters = {
     title: 'The harbor', body: 'The landing is an illustrated view from the water.',
     entry: 'New York', artifact: 'Scene notes', mark: 'NY'
   },
+  bremen: {
+    name: 'Bremen', area: 'Germany', lat: 53.08, lon: 8.80, tag: 'Engineering',
+    subtitle: 'A future chapter.', lead: 'The next story follows an engineering decision.',
+    title: 'Bremen', body: 'This chapter is planned for a later pass.',
+    entry: 'Bremen', artifact: 'Chapter notes', mark: 'DE'
+  },
   teide: {
     name: 'Teide', area: 'Tenerife', lat: 28.27, lon: -16.64, tag: 'Ascent',
     subtitle: 'A volcanic ascent.', lead: 'Move the slider to follow the hiker up the illustrated slope.',
@@ -28,6 +34,6 @@ export const chapters = {
   }
 };
 export const routes = {
-  life: ['morocco', 'nyc', 'teide'],
+  life: ['morocco', 'nyc', 'bremen', 'teide'],
   work: ['studio']
 };
