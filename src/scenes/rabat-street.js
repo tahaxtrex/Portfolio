@@ -37,6 +37,7 @@ export function createStreet(buildings) {
   sunlight.castShadow = true;
   sunlight.shadow.mapSize.set(1024, 1024);
   Object.assign(sunlight.shadow.camera, { left: -19, right: 19, top: 20, bottom: -19, far: 55 });
+  sunlight.shadow.camera.updateProjectionMatrix();
   sunlight.shadow.normalBias = 0.035;
   sunlight.shadow.bias = -0.00015;
   sunlight.shadow.radius = 3;
