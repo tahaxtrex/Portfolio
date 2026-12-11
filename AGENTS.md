@@ -1,6 +1,6 @@
 # Between Places: handoff for coding agents
 
-Read [the creative brief](docs/CREATIVE_DIRECTION.md). If an older paragraph suggests a different order or implies the Teide cut is part of the opening sprint, follow this file. Keep the existing prototype as the visual baseline. Inspect the active branch and working tree before changing it; never replace unfinished local work with the public docs-only branch.
+Read [the story, asset workflow and visual references](docs/PORTFOLIO_HANDOFF.md), then [the creative brief](docs/CREATIVE_DIRECTION.md). If an older paragraph suggests a different order or implies the Teide cut is part of the opening sprint, follow this file. Keep the existing prototype as the visual baseline. Inspect the active branch and working tree before changing it; never replace unfinished local work with the public docs-only branch.
 
 ## Owner decisions
 - **Journey order: Rabat → New York → Bremen → Teide.** The opening first lands in illustrated New York. Bring in New Haven/MUN as part of that chapter only after the actual story, role and any artifacts are verified. Preserve the order without inventing precise dates or implying every scene is a literal reconstruction.
