@@ -2,6 +2,24 @@
 
 **For GPT Astra and Claude Opus 5.5.** Make the existing prototype feel like a film the visitor can step into. Do not start over with a portfolio template, and do not build more stops until one journey works at full quality.
 
+## Next pass: surreal and cinematic (owner direction)
+
+**The world can behave impossibly; the camera should behave believably.** Keep Morocco as the first place, but give the opening one memorable action. The prototype already proved that chapters, route switching, and drag-to-orbit can work. It did not yet prove that moving between places feels like a continuous shot. Freeze the chapter count. Do not spend this sprint polishing the same atlas shell.
+
+**Prototype diagnosis (from the saved HTML, not a device performance test):** `navigate()` chooses a general flight overlay for most chapter changes and `finishTransit()` clears its opacity. Teide's `updateClip()` turns on a user-supplied video beyond 65% on the slider, then simultaneously increases opacity and assigns `video.currentTime` across the full clip. Neither path establishes a shared shape, framing, or motion vector. Keep hash navigation, the index, and reduced-motion behavior; replace these two handoffs rather than adding new effects on top of them. Keep the local clip picker only as an internal preview tool. The current offline HTML also embeds the MUN artifact as inline image data. Remove that asset from the public build unless a public-use version is cleared; hiding it in a drawer doesn't protect it.
+
+### The first 15 seconds: Morocco → Atlantic → New York
+
+Proposed signature shot, not a claim about a real childhood home:
+
+- **0–3 s:** Frame an illustrated Moroccan courtyard at human height. Focus on one tile with a glint of light. Put the clear button *Take the first flight* beside it. Show *Work* from frame one. The opening must communicate where we are without a paragraph or a forced intro.
+- **On click, ~0–0.5 s:** The chosen tile lifts and rotates toward the lens. One outline within its pattern resolves into the rounded window shape. The camera moves toward it, not toward a separate transition screen. Let one understandable action set the cut up.
+- **~0.5–1.2 s:** Match the tile rim to the plane window rim. Keep the rim in the same part of frame and continue the forward camera motion. The opaque edge masks the background change while the interior reveals the Atlantic. This is the one beat to get right; no uniform opacity crossfade or generic whip zoom.
+- **~1.2–2.2 s:** Push through the window to the next chapter. If no suitable skyline footage is cleared, use a clearly illustrated skyline. Keep the movement direction and a single point of visual continuity. Let the title settle after the reveal. Preserve Skip, keyboard activation, and a direct reduced-motion cut.
+- On the first review, deliver a six-frame storyboard and a recording of this one interaction at phone and desktop widths. We should recognize the same contour across the cut even with sound off. If the effect disappears when text and audio are muted, rebuild the shot rather than adding more scenes.
+
+**Second signature:** Teide uses the footage-first ridge cut below. The Moroccan tile shows the surreal rule; Teide shows it can land in reality. Reject a first draft where they are just the same animation with different backgrounds. Keep the simple direct Work route separate from the cinematic timing.
+
 ## The idea
 
 Taha Hbirri is a Moroccan computer science student and engineer who hikes, runs, travels and films. Visitors follow a continuous line between moments in his life. It starts as a route, becomes a physical object or a piece of a system, then becomes a route again. The line gives the site a recognizable visual language; the places, objects and footage make it Taha's. The moment worth sharing is when the viewer realizes they have moved from a miniature volcano into the actual shot without losing the ridge they were looking at.
@@ -20,7 +38,7 @@ One site, one content model, two ways in:
 
 ## First slice: build Teide and one direct Work case study
 
-Start from the existing Between Places prototype if it is in the checkout. Preserve its content and useful controls; audit the entry points, route state, camera, media loading and CSS transitions before editing. If GitHub has only this brief, recover the original prototype from Taha's existing Work checkout rather than quietly replacing it. This first slice is two polished scenes, not a reskin of all the stops.
+The two shots above define the polish target. Start from the existing Between Places prototype if it is in the checkout. Preserve its content and useful controls; audit the entry points, route state, camera, media loading and CSS transitions before editing. If GitHub has only this brief, recover the original prototype from Taha's existing Work checkout rather than quietly replacing it. This first slice is two polished scenes, not a reskin of all the stops.
 
 ### Shot design: “The ridge becomes real”
 
