@@ -4,16 +4,16 @@
 
 ## Next pass: surreal and cinematic (owner direction)
 
-**The world can behave impossibly; the camera should behave believably.** Keep Morocco as the first place, but give the opening one memorable action. The prototype already proved that chapters, route switching, and drag-to-orbit can work. It did not yet prove that moving between places feels like a continuous shot. Freeze the chapter count. Do not spend this sprint polishing the same atlas shell.
+**The world can behave impossibly; the camera should behave believably.** Open in **Rabat**, as requested by Taha. Give the 3D opening one memorable action. The prototype already proved that chapters, route switching, and drag-to-orbit can work. It did not yet prove that moving between places feels like a continuous shot. Freeze the chapter count. Do not spend this sprint polishing the same atlas shell.
 
 **Prototype diagnosis (from the saved HTML, not a device performance test):** `navigate()` chooses a general flight overlay for most chapter changes and `finishTransit()` clears its opacity. Teide's `updateClip()` turns on a user-supplied video beyond 65% on the slider, then simultaneously increases opacity and assigns `video.currentTime` across the full clip. Neither path establishes a shared shape, framing, or motion vector. Keep hash navigation, the index, and reduced-motion behavior; replace these two handoffs rather than adding new effects on top of them. Keep the local clip picker only as an internal preview tool. The current offline HTML also embeds the MUN artifact as inline image data. Remove that asset from the public build unless a public-use version is cleared; hiding it in a drawer doesn't protect it.
 
-### The first 15 seconds: Morocco → Atlantic → New York
+### The first 15 seconds: Rabat → Atlantic → New York
 
-Proposed signature shot, not a claim about a real childhood home:
+Proposed signature shot. Build a small street-level stage inspired by **Rabat Agdal**, not an entire city. Use one street edge, one piece of foreground geometry, and a skyline plate or low-poly relief. On activation the camera rises to a deliberately compressed view of the Bouregreg, with **Mohammed VI Tower across the river on the Salé side**, not planted in Agdal ([Commune of Salé reference](https://en.villedesale.ma/?p=3010)). Treat this as a present-day title sequence, not a literal recreation of a childhood street or the city at the time of the trip. Keep the tower a quick silhouette, not a second destination.
 
-- **0–3 s:** Frame an illustrated Moroccan courtyard at human height. Focus on one tile with a glint of light. Put the clear button *Take the first flight* beside it. Show *Work* from frame one. The opening must communicate where we are without a paragraph or a forced intro.
-- **On click, ~0–0.5 s:** The chosen tile lifts and rotates toward the lens. One outline within its pattern resolves into the rounded window shape. The camera moves toward it, not toward a separate transition screen. Let one understandable action set the cut up.
+- **0–3 s:** Frame an illustrated Agdal street at human height, with the tile underfoot. Focus on one tile with a glint of light. Put the clear button *Take the first flight* beside it. Show *Work* from frame one. The opening must communicate where we are without a paragraph or a forced intro.
+- **On click, ~0–0.5 s:** As the camera rises and the skyline opens, the chosen tile lifts and rotates toward the lens. One outline within its pattern resolves into the rounded window shape. The camera moves toward it, not toward a separate transition screen. Let one understandable action set the cut up.
 - **~0.5–1.2 s:** Match the tile rim to the plane window rim. Keep the rim in the same part of frame and continue the forward camera motion. The opaque edge masks the background change while the interior reveals the Atlantic. This is the one beat to get right; no uniform opacity crossfade or generic whip zoom.
 - **~1.2–2.2 s:** Push through the window to the next chapter. If no suitable skyline footage is cleared, use a clearly illustrated skyline. Keep the movement direction and a single point of visual continuity. Let the title settle after the reveal. Preserve Skip, keyboard activation, and a direct reduced-motion cut.
 - On the first review, deliver a six-frame storyboard and a recording of this one interaction at phone and desktop widths. We should recognize the same contour across the cut even with sound off. If the effect disappears when text and audio are muted, rebuild the shot rather than adding more scenes.
@@ -58,7 +58,7 @@ Use LangDec's synthetic hackathon scenario, with public-facing details cleared f
 
 | Place / chapter | What the visitor can do | What needs verification or clearance |
 | --- | --- | --- |
-| Morocco / origins | Trace the departure line from a map or miniature; open one specific memory | Ask for the city or neighborhood and one short memory. No invented hometown or public home coordinates. |
+| Rabat / origins | Start at street level in an Agdal-inspired scene, then reveal the skyline before the flight | Rabat and Agdal are the chosen visual references. Ask for a specific memory only if needed for story copy; no invented home or public home coordinates. |
 | New York → New Haven / MUN | An Atlantic arc becomes the edge of a delegate placard; turn it over to reveal a memory | Verify event, dates and role before writing copy. Use only cleared photos or a redacted artifact; no unapproved certificate, names or faces. |
 | Bremen / Constructor University | The route becomes a packet path; follow one hop to an explanation of what Taha taught or built | Say final-year CS student until graduation is confirmed; check TA dates and public wording. |
 | France / Lille chapter | Show one tangible object that brings the visit or internship to life | Confirm place, dates and story rather than treating Lille and other stops as interchangeable. |
